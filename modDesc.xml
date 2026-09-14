@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="111">
+    <author>Boy Meets Farming</author>
+    <version>0.1.0.4</version>
+
+    <title>
+        <en>Forage Wagon Hay Lock</en>
+    </title>
+
+    <description>Prevents hay already collected in a forage wagon from being overwritten by grass or by a different hay type. The wagon can still collect more of the same hay normally. Supports standard Hay and, on compatible modded maps, Clover Hay and Alfalfa Hay.</description>
+
+    <iconFilename>icon.dds</iconFilename>
+
+    <multiplayer supported="true"/>
+
+    <extraSourceFiles>
+        <sourceFile filename="scripts/register.lua"/>
+    </extraSourceFiles>
+</modDesc>
