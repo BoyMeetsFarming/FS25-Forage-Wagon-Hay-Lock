@@ -4,22 +4,23 @@ A Farming Simulator 25 script mod by **Boy Meets Farming**.
 
 ## What it does
 
-Forage Wagon Hay Lock prevents hay already collected in a forage wagon from being overwritten by grass or by a different hay type.
+Forage Wagon Hay Lock locks the first supported grass or hay fill type collected by a forage wagon until it is emptied.
 
-Once a supported hay type is in the wagon:
+Once a supported fill type is in the wagon:
 
-- More of the **same hay type** can still be collected normally.
-- Fresh grass is ignored.
-- Fresh Clover and Alfalfa are ignored on maps that provide those fill types.
-- A **different hay type** is ignored, preventing it from replacing the hay already in the wagon.
+- More of the **same fill type** can still be collected normally.
+- Hay cannot overwrite collected grass.
+- Grass cannot overwrite collected hay.
+- Fresh and dry Clover or Alfalfa variants remain separate on compatible modded maps.
 
-When the wagon is empty, or contains a non-hay material, normal collection behaviour is unchanged.
+When the wagon is empty, or contains an unsupported material, normal collection behaviour is unchanged.
 
-## Supported hay types
+## Supported fill types
 
+- Grass (`GRASS_WINDROW`)
 - Hay (`DRYGRASS_WINDROW`)
-- Clover Hay (`DRYCLOVER_WINDROW`) — on compatible modded maps
-- Alfalfa Hay (`DRYALFALFA_WINDROW`) — on compatible modded maps
+- Clover and Clover Hay (`CLOVER_WINDROW`, `DRYCLOVER_WINDROW`) — on compatible modded maps
+- Alfalfa and Alfalfa Hay (`ALFALFA_WINDROW`, `DRYALFALFA_WINDROW`) — on compatible modded maps
 
 ## Installation
 
@@ -31,7 +32,16 @@ Do not unzip the downloaded release file before placing it in the FS25 mods fold
 
 ## Version
 
-Current version: **0.1.0.4**
+Current version: **0.1.0.5**
+
+## Changelog
+
+### 0.1.0.5
+
+- Fixed registration for standard and custom forage-wagon vehicle types.
+- Grass already loaded can no longer be overwritten by hay.
+- Hay already loaded can no longer be overwritten by grass.
+- Keeps supported Clover and Alfalfa variants separate.
 
 ## Author
 

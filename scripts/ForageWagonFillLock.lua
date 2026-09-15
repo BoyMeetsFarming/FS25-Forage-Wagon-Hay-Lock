@@ -1,12 +1,9 @@
--- FS25 Forage Wagon Hay Lock
--- v0.1.0.4
+-- FS25 Forage Wagon Fill Lock
+-- v0.1.0.5
 --
--- Once a supported hay type is already loaded, that hay type is locked.
--- The wagon may continue collecting the SAME hay type, but ignores:
---   * normal grass
---   * fresh clover
---   * fresh alfalfa
---   * any DIFFERENT supported hay type
+-- Once a supported grass/hay type is already loaded, that exact fill type is
+-- locked. The wagon may collect more of the same type, but ignores every other
+-- supported fresh or dry grass, clover, or alfalfa windrow type.
 --
 -- Supported hay types:
 --   DRYGRASS_WINDROW
@@ -14,18 +11,6 @@
 --   DRYALFALFA_WINDROW (when registered by a mod map)
 
 ForageWagonFillLock = {}
-
-function ForageWagonFillLock.prerequisitesPresent(specializations)
-    return SpecializationUtil.hasSpecialization(ForageWagon, specializations)
-end
-
-function ForageWagonFillLock.registerOverwrittenFunctions(vehicleType)
-    SpecializationUtil.registerOverwrittenFunction(
-        vehicleType,
-        "processForageWagonArea",
-        ForageWagonFillLock.processForageWagonArea
-    )
-end
 
 local function getFillTypeIndexByName(name)
     if g_fillTypeManager == nil or name == nil then
@@ -50,19 +35,16 @@ local function addIfValid(list, fillType)
 end
 
 local function buildProtectedTypes()
-    local hayTypes = {}
-    local freshTypes = {}
+    local protectedTypes = {}
 
-    addIfValid(hayTypes, FillType.DRYGRASS_WINDROW)
-    addIfValid(freshTypes, FillType.GRASS_WINDROW)
+    addIfValid(protectedTypes, FillType.GRASS_WINDROW)
+    addIfValid(protectedTypes, FillType.DRYGRASS_WINDROW)
+    addIfValid(protectedTypes, getFillTypeIndexByName("CLOVER_WINDROW"))
+    addIfValid(protectedTypes, getFillTypeIndexByName("DRYCLOVER_WINDROW"))
+    addIfValid(protectedTypes, getFillTypeIndexByName("ALFALFA_WINDROW"))
+    addIfValid(protectedTypes, getFillTypeIndexByName("DRYALFALFA_WINDROW"))
 
-    addIfValid(hayTypes, getFillTypeIndexByName("DRYCLOVER_WINDROW"))
-    addIfValid(freshTypes, getFillTypeIndexByName("CLOVER_WINDROW"))
-
-    addIfValid(hayTypes, getFillTypeIndexByName("DRYALFALFA_WINDROW"))
-    addIfValid(freshTypes, getFillTypeIndexByName("ALFALFA_WINDROW"))
-
-    return hayTypes, freshTypes
+    return protectedTypes
 end
 
 local function isInList(value, list)
@@ -100,27 +82,17 @@ function ForageWagonFillLock.processForageWagonArea(self, superFunc, workArea)
     local currentFillType = self:getFillUnitFillType(spec.fillUnitIndex)
 
     if fillLevel > 0.01 then
-        local hayTypes, freshTypes = buildProtectedTypes()
+        local protectedTypes = buildProtectedTypes()
 
-        -- Only activate the lock when the wagon currently contains a supported hay type.
-        if isInList(currentFillType, hayTypes) then
+        if isInList(currentFillType, protectedTypes) then
             local sx, _, sz = getWorldTranslation(workArea.start)
             local wx, _, wz = getWorldTranslation(workArea.width)
             local hx, _, hz = getWorldTranslation(workArea.height)
 
-            -- Block all fresh forage types while any supported hay is loaded.
-            for _, freshFillType in ipairs(freshTypes) do
-                if areaContainsFillType(freshFillType, sx, sz, wx, wz, hx, hz) then
-                    workArea.lastPickUpLiters = 0
-                    workArea.pickupParticlesActive = false
-                    return 0, 0
-                end
-            end
-
-            -- Block every OTHER hay type, but allow more of the same hay.
-            for _, hayFillType in ipairs(hayTypes) do
-                if hayFillType ~= currentFillType
-                    and areaContainsFillType(hayFillType, sx, sz, wx, wz, hx, hz) then
+            -- Block every different protected type; allow more of the current type.
+            for _, candidateFillType in ipairs(protectedTypes) do
+                if candidateFillType ~= currentFillType
+                    and areaContainsFillType(candidateFillType, sx, sz, wx, wz, hx, hz) then
 
                     workArea.lastPickUpLiters = 0
                     workArea.pickupParticlesActive = false
@@ -130,6 +102,6 @@ function ForageWagonFillLock.processForageWagonArea(self, superFunc, workArea)
         end
     end
 
-    -- Empty wagon, non-hay contents, or same hay type: vanilla behaviour.
+    -- Empty wagon, unsupported contents, or the same fill type: vanilla behaviour.
     return superFunc(self, workArea)
 end
